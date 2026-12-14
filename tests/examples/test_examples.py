@@ -312,6 +312,22 @@ def test_wolf_sheep_grass_disabled():
     assert "Sheep" in df.columns
 
 
+def test_wolf_sheep_rectangular_dimensions():
+    """Regression test for #4606: grid and meadow must use (width, height)."""
+    model = WolfSheep(scenario=WolfSheepScenario(width=30, height=10, rng=1))
+    assert model.width == 30
+    assert model.height == 10
+    assert tuple(model.grid.dimensions) == (30, 10)
+    assert model.grid.width == 30
+    assert model.grid.height == 10
+    assert model.meadow.dimensions.tolist() == [[0.0, 30.0], [0.0, 10.0]]
+    model.step()
+    for agent in model.meadow.agents:
+        x, y = agent.position
+        assert 0.0 <= x <= 30.0
+        assert 0.0 <= y <= 10.0
+
+
 def test_alliance_formation_model():  # noqa: D103
     from mesa.examples.advanced.alliance_formation import app  # noqa: PLC0415
 
